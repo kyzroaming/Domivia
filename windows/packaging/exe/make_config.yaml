@@ -1,0 +1,19 @@
+app_id: 95A39811-48A1-4FFC-9982-4C9A1B9A3F0B
+publisher_name: KYZRoaming
+publisher_url: https://data.kyzroaming.com
+display_name: Domivia
+create_desktop_icon: true
+install_dir_name: "{autopf64}\\Domivia"
+setup_icon_file: windows\runner\resources\app_icon.ico
+# The first locale is the setup's language when Windows' UI language matches none.
+locales:
+  - en
+  - ar
+  - es
+  - fa
+  - fr
+  - pt
+  - ru
+  - tr
+  - zh
+script_template: inno_setup.sas

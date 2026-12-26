@@ -1,0 +1,116 @@
+# Proxies and stats
+
+While connected, the core streams its groups and servers (with pings, IP info, errors and speeds)
+and its system stats. The app shows them, sends the user's selection back, and asks for URL tests,
+speed tests, deep search and service checks. All of it goes through `bgClient`
+([core-link.md](core-link.md)); groups, testing and monitoring themselves are in hiddify-core and
+hiddify-sing-box.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `lib/features/proxy/active/active_proxy_notifier.dart` | `MainOutboundsNotifier` (the main groups), `ActiveProxyNotifier` (URL test, speed tests, `switchToLowest`), `ActiveProxyCard`, `chooseAutoMode` |
+| `lib/features/proxy/overview/proxies_overview_notifier.dart` | `ProxiesOverviewNotifier` (the full list, `changeProxy`), sort, ping style and flag preferences, and `ProxiesFilter` (the list's own filter: hide invalid; the rest of the filter is keep top's, see Filter below) |
+| `lib/features/proxy/data/proxy_repository.dart` | `ProxyRepository`: the calls to `HiddifyCoreService` |
+| `lib/features/proxy/deep_search/`, `service_check/`, `keep_top/` | WARP and Psiphon endpoint search, the services check, keep-top settings |
+| `lib/features/connection/widget/connection_health_sheet.dart` | the health sheet of the active server |
+| `lib/features/stats/notifier/stats_notifier.dart` | `StatsNotifier` over `GetSystemInfoStream` |
+| `lib/core/model/constants.dart` | `ConnectionConst.isValidDelay` |
+
+## The lists
+
+- `MainOutboundsNotifier` reads `HiddifyCoreService.watchActiveGroups` (`MainOutboundsInfo`);
+  `ProxiesOverviewNotifier` reads `watchGroups` (`OutboundsInfo`).
+- Both watch `serviceRunningProvider` and `coreRestartSignalProvider`, give an empty list while not
+  running, and subscribe again when the stream ends, with a back-off from 2 to 30 s.
+- The active server is the chain hop under extra security, otherwise the first item of the first
+  group (`_activeOf`).
+- A delay is valid when `0 < d < 65000`: 0 means not tested, 65000 or more means a timeout.
+- A proxy's flag: `ipinfo` is where it exits, `serverIpinfo` where its server is. The "Flag shows"
+  menu (`ProxyFlagNotifier`, preference `proxies_flag`) picks one of these looks:
+  - `bubble`, the default: the exit's flag, with the server's flag in a speech bubble on its corner
+    when the countries differ (`BubbleCountryFlag`);
+  - `both`: the two flags split along the diagonal (`SplitCountryFlag`);
+  - `server` or `exit`: one country only.
+
+  `OutboundInfoFlag.flagCountries` chooses the countries and `proxyCountryFlag` draws them, on the
+  proxies page, the home card and the proxy dialog.
+
+## Actions
+
+- **Select:** `ProxiesOverviewNotifier.changeProxy(group, outbound)` → `SelectOutbound`. The row shows
+  as selected at the tap, before the core answers, and stays until the next list arrives; a
+  refused selection puts the previous one back unless a list sent meanwhile already says what runs.
+- **Auto mode:** `DefaultProxy` (`lowest`, `stable`, …) is sent as the `default-proxy` option.
+  `chooseAutoMode` also selects the `lowest` or `balance` group on the next list
+  (`_applyPendingAutoMode`), because the core keeps the last manual selection across restarts.
+  The `speed` goal ("Highest speed", #2939) makes the core turn its transfer check on (a download
+  of at least 512 KB through the fastest servers by ping, one at a time) and pick the server whose
+  transfers took least; the "Check servers with a real transfer" switch only drops servers that
+  fail it, and its sizes, when larger, are the ones the goal uses.
+- **URL test:** `ActiveProxyNotifier.urlTest` (once a second at most) → `UrlTest(tag)`.
+- **Speed test:** upload and download with an empty tag; the core picks the server. Of a group,
+  the core measures as many proxies at once as `SpeedTestRequest.parallel` says and connects to two
+  more meanwhile. It is `ConfigOptions.speedTestParallel` (`speed-test-parallel`, 1 by default,
+  chosen in `SpeedTestDialog`) for a test of the list, and 1 for a test of one proxy: more end
+  sooner, but share the device's link, so each shows a lower speed. The core runs one
+  proxy's two tests in turn: each row's `OutboundInfo` says `upload_queued` / `download_queued` while its test waits (an hourglass,
+  `SpeedTestQueuedIcon` in `upload_speed.dart`) and `upload_testing` / `download_testing` once it is
+  connected to or measured (a spinner). A queued test counts as busy: a tap does not ask for it
+  again, and the keep-tags dialog waits for it to end.
+- **Keep top:** `KeepTopNotifier.choose` shows `KeepTopDialog` (see Filter) and saves the choice in the
+  profile's `UserOverride`; `ProfileParser.profileOverride` sends it as `keep-top`,
+  `keep-top-quick` (on unless turned off), `keep-top-first-found` (off unless turned on: the pick
+  ends once `firstFoundCount(keep)` = max(2 × keep, min(20, 4 × keep)) proxies answer and keeps the
+  fastest of them, for a big subscription of which few work; the core sends sing-box that count) and
+  `keep-top-countries`. A subscription can set only `keep-top`. The core keeps the fastest in use
+  and remembers the pings across restarts (hiddify-sing-box `keep_top`).
+  The keep top footer shows for a profile of more than `bigProfileProxies` (50) proxies, or one
+  whose keep top or filter was chosen; its button and its chips open the same dialog.
+- **Deep search, service check, clear speed tests:** `StartDeepSearch`, `CheckServices` (a stream),
+  `ClearSpeedTests`.
+
+## Stats
+
+`StatsNotifier` follows the same pattern as the lists over `GetSystemInfoStream`: memory,
+goroutines, connections, up and down speed and totals, the current outbound and profile. The stats
+cards and the side bar show it.
+
+## Pitfalls
+
+- A list that stops updating after sleep or resume is a stream that ended without being followed
+  again: check the watched providers and the back-off, not the core first.
+- Tags with `§hide§` are hidden by the core; display names are cut at `§`.
+
+## Filter
+
+Which proxies of a profile run is set in one dialog, `KeepTopDialog` (`keep_top/keep_top_dialog.dart`):
+how many (keep top) and every filter together. Do not add another place that sets one of them. It opens
+from the proxies page (`ProxiesFilterAction`, the keep top card), the profile page
+(`ProfileFilterSection`, one tile with `keepTopSummary`) and the profile's menu
+(`ProfileActionsMenu`), so also for a profile that is not the active one: it reads the profile's
+config, and only the active profile has pings and looked-up countries.
+
+The dialog changes nothing until OK, then pops the profile's `UserOverride` with only what the user
+touched changed (a count from the subscription's header is not made the user's own).
+`KeepTopNotifier.choose` saves it in one change and a connected profile reconnects (a hot reload);
+`KeepTopNotifier.edit` only returns it, for the profile page, which saves it with its Save button.
+
+- How many: `keepTop`, or `keepTags` picked by hand (`KeepTagsDialog`). With picks by hand the ping,
+  protocol, transport and region sections are hidden: the core does not look at them then. The picker
+  wakes every proxy of the active profile while it is open (`wakeAll`) and always puts back what was
+  saved (`restore`); saves run one after the other.
+- Highest ping: `keepTopMaxPing`, sent as `keep-top-max-ping` (ms); the core sets sing-box
+  `keep_top.max_delay`. A slower proxy rests like one that does not answer, and another takes its
+  place. The limits offered are five steps around the ping of the proxy in use (`pingLimits`), fixed
+  while the dialog is open; the limit saved is always among them. The saved limit never moves by itself.
+- Protocol and region: only the ticked ones (`keepTopProtocols`, `keepTopCountries`) or all but them
+  (`dropProtocols`, `dropCountries`). `keepProtocols` and `keepCountries` of older versions are still
+  read, and move to the keep top ones when the user changes them.
+- Transports: `keepTopTransports`; `REALITY` is `keepTopSecurity` = `[reality]`.
+- Hide: insecure (`dropInsecure`), duplicates (`dropDuplicates`), and invalid, the list's own
+  (`ProxiesFilter`, preference `proxies_filter_hide_invalid`, for every profile): a config the core could
+  not read never answers, and keep top rests it already. Groups and the selected proxy always stay.
+- More options: name patterns (`keepNames`, `dropNames`), quick test, stop at the first working.
+- The filter button is lit while any of these, or keep top, leaves proxies out.

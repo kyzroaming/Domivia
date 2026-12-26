@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Domivia mark of the app's connect button (assets/images/logo.svg): house, wifi and
+     satellite dish, white; the widget tints it with the connection's color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group android:translateX="-2.4">
+        <path
+            android:pathData="M32,14 L14.5,31.5 L19,31.5 L19,51 L28,51 L28,42.5 L36,42.5 L36,51 L45,51 L45,31.5 L49.5,31.5 Z"
+            android:strokeWidth="1.4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M19,31.5 L32,18.5 L45,31.5"
+            android:strokeWidth="1.4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M42.75,14.25 L48.5,20.5 M42.75,14.25 Q41.75,20.75 48.5,20.5 M45.25,17.5 L47.5,16 M43.75,20.25 L41.75,23.5 L46.75,23.5 L45.5,20.75"
+            android:strokeWidth="1.2"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M48.25,13 A3,3 0 0,1 50.5,16.75 M48.75,11.25 A5,5 0 0,1 52.25,17.25 M49.25,9.25 A7,7 0 0,1 54.25,17.75 M23.5,36.75 A8.5,6.5 0 0,1 40.5,36.75 M26,37.5 A6,4.5 0 0,1 38,37.5 M28.5,38.25 A3.5,2.5 0 0,1 35.5,38.25"
+            android:strokeWidth="1.6"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M47.5,15.25 m-0.9,0 a0.9,0.9 0,1 1,1.8 0 a0.9,0.9 0,1 1,-1.8 0" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M32,39 m-1.1,0 a1.1,1.1 0,1 1,2.2 0 a1.1,1.1 0,1 1,-2.2 0" />
+    </group>
+</vector>

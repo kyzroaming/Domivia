@@ -1,0 +1,50 @@
+{
+  "fill": {
+    "solid": "srgb:0.00392,0.22745,0.54510,1.00000"
+  },
+  "groups": [
+    {
+      "blend-mode": "normal",
+      "blur-material": 0.5,
+      "hidden": false,
+      "layers": [
+        {
+          "blend-mode": "normal",
+          "glass": true,
+          "image-name": "logo.svg",
+          "name": "logo",
+          "position": {
+            "scale": 2.5,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "lighting": "individual",
+      "position": {
+        "scale": 1,
+        "translation-in-points": [
+          0,
+          0
+        ]
+      },
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.8
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.05
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

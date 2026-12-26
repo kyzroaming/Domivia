@@ -1,0 +1,50 @@
+# Domivia Windows test build (unsigned portable zip).
+# Manual trigger only: Actions tab -> Build Windows (Domivia) -> Run workflow.
+# No signing secrets needed. The zip is unsigned, so Windows SmartScreen will
+# warn on first run (More info -> Run anyway). Signing comes later.
+# Artifact name carries the generation date, no version number.
+name: Build Windows (Domivia)
+
+on:
+  workflow_dispatch:
+
+env:
+  CHANNEL: prod
+  IS_GITHUB_ACTIONS: 1
+
+jobs:
+  build:
+    name: windows-x64
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-flutter
+        with:
+          platform: windows
+          generated-code: false
+
+      - name: Build the Release tree
+        run: make windows-validate
+
+      - name: Package portable zip
+        shell: pwsh
+        run: |
+          $date = Get-Date -Format 'yyyy-MM-dd'
+          $name = "domivia-windows-$date"
+          New-Item -ItemType Directory -Path out -Force | Out-Null
+          Compress-Archive -Path 'build\windows\x64\runner\Release\*' -DestinationPath "out\$name.zip" -Force
+          Get-ChildItem out
+          "ARTIFACT_NAME=$name" >> $env:GITHUB_ENV
+
+      - name: Upload the artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: out
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
