@@ -30,6 +30,7 @@ import 'package:hiddify/features/route_rules/overview/rule_page.dart';
 import 'package:hiddify/features/settings/overview/sections/advanced_page.dart';
 import 'package:hiddify/features/settings/overview/sections/chain_options_page.dart';
 import 'package:hiddify/features/settings/overview/sections/dns_options_page.dart';
+import 'package:hiddify/features/settings/overview/sections/download_clients_page.dart';
 import 'package:hiddify/features/settings/overview/sections/general_page.dart';
 import 'package:hiddify/features/settings/overview/sections/inbound_options_page.dart';
 import 'package:hiddify/features/settings/overview/sections/auto_select_page.dart';
@@ -365,6 +366,12 @@ class RoutingConfigNotifier extends _$RoutingConfigNotifier {
                         path: 'logs',
                         pageBuilder: (_, state) =>
                             customTransition(TransitionType.slide, state.pageKey, const LogsPage()),
+                      ),
+                      GoRoute(
+                        name: 'downloadClients',
+                        path: 'download-clients',
+                        pageBuilder: (_, state) =>
+                            customTransition(TransitionType.slide, state.pageKey, const DownloadClientsPage()),
                       ),
                       GoRoute(
                         name: 'about',
