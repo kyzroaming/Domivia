@@ -8,7 +8,7 @@ abstract class Constants {
   /// Domivia: the source-code link points at our tools page for now, until the public
   /// repository is decided. The app is a GPL fork, so the corresponding source must be
   /// published (or offered) when the app is distributed; swap this to the repo then.
-  static const githubUrl = "https://data.kyzroaming.com/tools";
+  static const githubUrl = "https://github.com/kyzroaming/Domivia";
   static const licenseUrl = "https://data.kyzroaming.com/tools";
 
   /// Domivia updates: primary source is our own panel host manifest;
@@ -16,6 +16,10 @@ abstract class Constants {
   static const appUpdateManifestUrl = "https://my.kyzroaming.com/app-update/latest.json";
   static const githubReleasesApiUrl = "https://api.github.com/repos/kyzroaming/Domivia/releases";
   static const githubLatestReleaseUrl = "https://github.com/kyzroaming/Domivia/releases/latest";
+
+  /// Domestic Android download: our Singapore host, stable name that always
+  /// holds the latest build (the dated file name changes every release).
+  static const androidDomesticDownloadUrl = "https://my.kyzroaming.com/app-update/domivia-android.apk";
   static const telegramChannelUrl = "https://t.me/KYZRoaming_bot";
   static const telegramChannelHandle = "@KYZRoaming_bot";
 
