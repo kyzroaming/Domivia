@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="Domivia" width="180"></p>
+
 # Domivia 铠泽漫游
 
 Domivia 是铠泽漫游 KYZRoaming 的客户端，提供美国本地家庭 IP 连接服务，适合日常上网、银行、人工智能工具、办公和系统更新等正常合法用途。
