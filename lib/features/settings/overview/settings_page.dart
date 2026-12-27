@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:hiddify/core/localization/translations.dart';
 import 'package:hiddify/core/router/go_router/helper/active_breakpoint_notifier.dart';
+import 'package:hiddify/core/localization/locale_preferences.dart';
 import 'package:hiddify/features/kill_switch/widget/kill_switch_page.dart';
+import 'package:hiddify/features/settings/overview/sections/download_clients_page.dart';
 import 'package:hiddify/features/settings/notifier/reset_tunnel/reset_tunnel_notifier.dart';
 import 'package:hiddify/hiddifycore/hiddify_core_service_provider.dart';
 import 'package:hiddify/utils/utils.dart';
@@ -78,6 +80,11 @@ class SettingsPage extends HookConsumerWidget {
               ),
             ),
           if (Breakpoint(context).isMobile()) ...[
+            SettingsSection(
+              title: downloadClientsTitle(ref.watch(localePreferencesProvider)),
+              icon: Icons.download_rounded,
+              namedLocation: context.namedLocation('downloadClients'),
+            ),
             SettingsSection(
               title: t.pages.about.title,
               icon: Icons.info_rounded,
