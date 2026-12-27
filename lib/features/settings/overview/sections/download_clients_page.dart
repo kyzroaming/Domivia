@@ -51,7 +51,7 @@ _DownloadText _downloadText(AppLocale locale) => switch (locale) {
     android: '安卓 Android（现可下载）',
     domestic: '国内下载',
     domesticMsg: '新加坡服务器链接，永远是最新版，装好后自动更新',
-    abroad: '国外下载',
+    abroad: '海外下载',
     abroadMsg: 'GitHub 发布页链接，永远是最新版',
     apple: '苹果 iPhone / iPad',
     windows: 'Windows',
