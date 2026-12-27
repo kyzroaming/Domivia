@@ -16,7 +16,7 @@ Domivia 是铠泽漫游 KYZRoaming 的客户端，提供美国本地家庭 IP �
 
 国内下载（新加坡服务器）：https://my.kyzroaming.com/app-update/domivia-android.apk
 
-国外下载（GitHub 发布页）：https://github.com/kyzroaming/Domivia/releases/latest
+海外下载（GitHub 发布页）：https://github.com/kyzroaming/Domivia/releases/latest
 
 两个链接永远指向最新版，不用找日期、不用找版本号，点开下载到的就是最新客户端。
 
